@@ -1,0 +1,34 @@
+{
+  "product": "GuildCommand Mobile — Clan Operations Hub",
+  "category": "Guild Tools",
+  "portalUrl": "https://guild.ffpanelstore.app/workspace",
+  "supportedPlatforms": [
+    "Android 10+",
+    "iOS Safari",
+    "Desktop Web"
+  ],
+  "setupSteps": [
+    "1. Visit the GuildCommand Portal URL and activate your guild workspace using your License Key.",
+    "2. Download the guild configuration template package and upload your initial member roster CSV."
+  ],
+  "presetConfig": {
+    "scoringSystem": "FFWS_2026_STANDARD",
+    "booyahPoints": 12,
+    "placementPoints": [
+      12,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      0
+    ],
+    "killPointValue": 1,
+    "verifiedMarketplace": "FF Panel Store"
+  }
+}

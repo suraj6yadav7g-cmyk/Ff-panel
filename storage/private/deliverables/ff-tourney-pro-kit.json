@@ -1,0 +1,35 @@
+{
+  "product": "FF Tourney Pro — Bracket & Lobby Suite",
+  "category": "Tournament Panels",
+  "portalUrl": "https://tourney.ffpanelstore.app/portal",
+  "supportedPlatforms": [
+    "Android Mobile Web",
+    "Desktop Browser",
+    "OBS Browser Source"
+  ],
+  "setupSteps": [
+    "1. Open the FF Tourney Pro Portal URL below.",
+    "2. Sign in with your registered store email and enter your issued License Key.",
+    "3. Import the included scoring preset JSON from your downloaded setup kit to launch your first tournament."
+  ],
+  "presetConfig": {
+    "scoringSystem": "FFWS_2026_STANDARD",
+    "booyahPoints": 12,
+    "placementPoints": [
+      12,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      0
+    ],
+    "killPointValue": 1,
+    "verifiedMarketplace": "FF Panel Store"
+  }
+}

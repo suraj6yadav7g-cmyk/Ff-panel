@@ -1,0 +1,8 @@
+{
+  "name": "FF Panel Store",
+  "description": "Authorized Free Fire tournament management panels, guild operations tools, and player analytics marketplace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

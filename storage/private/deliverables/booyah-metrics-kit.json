@@ -1,0 +1,34 @@
+{
+  "product": "BooyahMetrics HUD — Squad Analytics Engine",
+  "category": "Player Analytics",
+  "portalUrl": "https://metrics.ffpanelstore.app/dashboard",
+  "supportedPlatforms": [
+    "Desktop Web",
+    "Tablet",
+    "Android Browser"
+  ],
+  "setupSteps": [
+    "1. Launch BooyahMetrics using your unique License Key.",
+    "2. Connect your squad sheet or enter match summary stats using the included match schema template."
+  ],
+  "presetConfig": {
+    "scoringSystem": "FFWS_2026_STANDARD",
+    "booyahPoints": 12,
+    "placementPoints": [
+      12,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      0
+    ],
+    "killPointValue": 1,
+    "verifiedMarketplace": "FF Panel Store"
+  }
+}

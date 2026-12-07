@@ -1,0 +1,33 @@
+{
+  "product": "ClanTreasury — Prize Pool & Split Ledger",
+  "category": "Guild Tools",
+  "portalUrl": "https://treasury.ffpanelstore.app/ledger",
+  "supportedPlatforms": [
+    "Android Mobile Web",
+    "Desktop Web"
+  ],
+  "setupSteps": [
+    "1. Open ClanTreasury Portal and enter your License Key.",
+    "2. Import the sample prize-split template from your downloaded kit."
+  ],
+  "presetConfig": {
+    "scoringSystem": "FFWS_2026_STANDARD",
+    "booyahPoints": 12,
+    "placementPoints": [
+      12,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      0
+    ],
+    "killPointValue": 1,
+    "verifiedMarketplace": "FF Panel Store"
+  }
+}

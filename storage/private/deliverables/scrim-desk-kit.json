@@ -1,0 +1,33 @@
+{
+  "product": "ScrimDesk Portal — Registration & Check-In",
+  "category": "Tournament Panels",
+  "portalUrl": "https://scrimdesk.ffpanelstore.app/host",
+  "supportedPlatforms": [
+    "Android Mobile Web",
+    "Desktop Web"
+  ],
+  "setupSteps": [
+    "1. Log in to ScrimDesk with your approved License Key.",
+    "2. Download the tournament ruleset & slot preset file to open your daily registration desk."
+  ],
+  "presetConfig": {
+    "scoringSystem": "FFWS_2026_STANDARD",
+    "booyahPoints": 12,
+    "placementPoints": [
+      12,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      0
+    ],
+    "killPointValue": 1,
+    "verifiedMarketplace": "FF Panel Store"
+  }
+}
