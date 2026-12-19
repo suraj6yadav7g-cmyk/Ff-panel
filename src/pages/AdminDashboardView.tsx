@@ -41,6 +41,23 @@ function formatBytes(bytes?: number | null): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+async function readJsonResponse<T = Record<string, any>>(res: Response): Promise<T> {
+  const contentType = res.headers.get('content-type') || '';
+  const text = await res.text();
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      res.status === 404
+        ? 'Backend API (/api) not found on this deployment. Publish this full-stack app from AI Studio / Cloud Run (a static Vercel deploy does not run the Express backend or Cloud SQL).'
+        : 'Server returned an unexpected non-JSON response. Please check that the backend API is running.'
+    );
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error('Could not parse server response. Please verify the backend API is running.');
+  }
+}
+
 interface AdminDashboardViewProps {
   onStoreDataChanged: () => void;
   ordersNavTrigger?: number;
@@ -58,6 +75,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     isClaimed: boolean;
     isCurrentAdmin: boolean;
   } | null>(null);
+  const [backendUnavailable, setBackendUnavailable] = useState<string | null>(null);
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
@@ -121,12 +139,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const fetchAuthStatus = useCallback(async () => {
     try {
       const res = await apiFetch('/api/admin/auth/status');
+      const data = await readJsonResponse(res);
       if (res.ok) {
-        const data = await res.json();
-        setAuthStatus(data);
+        setAuthStatus(data as {
+          isEnvConfigured: boolean;
+          isClaimed: boolean;
+          isCurrentAdmin: boolean;
+        });
+        setBackendUnavailable(null);
+      } else {
+        setBackendUnavailable(data.error || 'Could not reach admin auth service.');
       }
-    } catch {
-      // Ignore auth status probe error
+    } catch (err) {
+      setBackendUnavailable(
+        err instanceof Error
+          ? err.message
+          : 'Backend API (/api) is unavailable on this deployment.'
+      );
     }
   }, [apiFetch]);
 
@@ -134,7 +163,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     try {
       const filesRes = await apiFetch('/api/admin/files');
       if (filesRes.ok) {
-        const filesData = await filesRes.json();
+        const filesData = await readJsonResponse(filesRes);
         setStoredFiles(filesData.files || []);
       }
     } catch {
@@ -151,7 +180,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         apiFetch('/api/admin/dashboard'),
         apiFetch('/api/admin/files'),
       ]);
-      const data = await dashRes.json();
+      const data = await readJsonResponse(dashRes);
       if (!dashRes.ok) throw new Error(data.error || 'Failed to load admin dashboard.');
       setStats(data.stats);
       setOrders(data.orders || []);
@@ -164,7 +193,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }
 
       if (filesRes.ok) {
-        const filesData = await filesRes.json();
+        const filesData = await readJsonResponse(filesRes);
         setStoredFiles(filesData.files || []);
       }
     } catch (err) {
@@ -210,7 +239,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           password: passwordInput,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to set up admin login.');
       setAdminToken(data.adminToken);
       setEmailInput('');
@@ -241,7 +270,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           password: passwordInput,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Invalid admin email or password.');
       setAdminToken(data.adminToken);
       setEmailInput('');
@@ -264,7 +293,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status, adminNote: adminNoteInput.trim() || null }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to update order.');
       setInspectingOrder(null);
       setAdminNoteInput('');
@@ -287,7 +316,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const res = await apiFetch(`/api/admin/orders/${orderId}`, {
         method: 'DELETE',
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to delete order.');
       setInspectingOrder(null);
       setConfirmDeleteOrderId(null);
@@ -341,7 +370,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         method: 'POST',
         body: fd,
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Upload failed.');
       onDone(data.url);
       await refreshFilesOnly();
@@ -365,7 +394,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         method: 'POST',
         body: fd,
       });
-      const data = await res.json();
+      const data = await readJsonResponse<{ apkFile: string; apkFileName: string; apkFileSize: number; error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'APK upload failed.');
       if (onDone) {
         onDone(data);
@@ -386,7 +415,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         `/api/admin/files/${type}/${encodeURIComponent(filename)}`,
         { method: 'DELETE' }
       );
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to delete file.');
       if (editingProduct) {
         if (type === 'apk' && editingProduct.apkFile === filename) {
@@ -465,7 +494,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           body: JSON.stringify(payload),
         }
       );
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to save product.');
       setEditingProduct(null);
       showNotice(isEdit ? 'Panel updated.' : 'New panel published.');
@@ -482,7 +511,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       const res = await apiFetch(`/api/admin/products/${id}`, {
         method: 'DELETE',
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to delete panel.');
       showNotice('Panel deleted.');
       await fetchDashboard();
@@ -521,7 +550,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settingsForm),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to update settings.');
       setSettingsForm(data.settings);
       setSettingsFeedback({
@@ -553,7 +582,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           newPassword: credNewPassword.trim() || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to update admin login credentials.');
       if (data.adminToken) {
         setAdminToken(data.adminToken);
@@ -597,9 +626,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           </p>
         </div>
 
-        {authError && (
-          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-500/40 text-xs text-red-800 dark:text-red-200">
-            {authError}
+        {(authError || backendUnavailable) && (
+          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-500/40 text-xs text-red-800 dark:text-red-200 leading-relaxed">
+            {authError || backendUnavailable}
           </div>
         )}
 

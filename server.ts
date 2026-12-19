@@ -2020,6 +2020,11 @@ async function startServer() {
     }
   });
 
+  // Return JSON 404 for unknown API endpoints instead of serving index.html
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // Frontend Vite Dev / Production Static Hosting
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');
